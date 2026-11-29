@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="860" viewBox="0 0 1320 860" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger architecture and order placement flow</title>
+  <desc id="desc">Browser, Express server, four routers, ten library modules, JavaScript configuration, and JSON store. Lower panels show checkout and invoice reconciliation.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6440a5"/></marker>
+  </defs>
+  <style>
+    text{font-family:Segoe UI,Arial,sans-serif;fill:#241935}
+    .title{font:48px Georgia,serif;fill:#fff}
+    .sub{font-size:17px;fill:#e9def7}
+    .label{font-size:14px;font-weight:700;letter-spacing:1.1px;fill:#6440a5}
+    .heading{font-size:23px;font-weight:700}
+    .body{font-size:17px;fill:#433652}
+    .file{font:16px Consolas,monospace;fill:#33244d}
+    .step{font-size:15.5px;fill:#433652}
+    .card{fill:#fff;stroke:#dfd5eb;stroke-width:1.5}
+    .arrow{fill:none;stroke:#6440a5;stroke-width:2;marker-end:url(#arrow)}
+  </style>
+  <rect width="1320" height="860" fill="#f7f4fb"/>
+  <rect x="32" y="30" width="1256" height="116" rx="18" fill="#241935"/>
+  <text x="57" y="87" class="title">ShopLedger architecture</text>
+  <text x="59" y="118" class="sub">Workshop checkpoint 2 · Request routing, order placement and GST reconciliation</text>
+
+  <rect class="card" x="32" y="177" width="309" height="159" rx="14"/>
+  <text x="52" y="208" class="label">BROWSER</text>
+  <text x="52" y="241" class="file">public/index.html</text>
+  <text x="52" y="270" class="file">public/js/app.js</text>
+  <text x="52" y="299" class="file">public/css/style.css</text>
+
+  <path class="arrow" d="M342 255H392"/>
+  <rect class="card" x="394" y="177" width="357" height="159" rx="14"/>
+  <text x="414" y="208" class="label">HTTP SERVER</text>
+  <text x="414" y="241" class="file">server.js</text>
+  <text x="414" y="270" class="body">Static frontend · Express routes · invoice</text>
+  <text x="414" y="303" class="file">config.js</text>
+
+  <path class="arrow" d="M752 255H802"/>
+  <rect class="card" x="804" y="177" width="484" height="159" rx="14"/>
+  <text x="824" y="208" class="label">ROUTERS MOUNTED UNDER /API</text>
+  <text x="824" y="245" class="file">routes/products.js</text>
+  <text x="1055" y="245" class="file">routes/orders.js</text>
+  <text x="824" y="279" class="file">routes/customers.js</text>
+  <text x="1055" y="279" class="file">routes/reports.js</text>
+
+  <path class="arrow" d="M1050 337V364H899V385"/>
+  <path class="arrow" d="M560 337V365H425V385"/>
+  <rect class="card" x="32" y="387" width="914" height="142" rx="14"/>
+  <text x="52" y="418" class="label">BUSINESS LOGIC AND PERSISTENCE</text>
+  <text x="52" y="455" class="file">lib/orders.js</text>
+  <text x="229" y="455" class="file">lib/inventory.js</text>
+  <text x="406" y="455" class="file">lib/pricing.js</text>
+  <text x="583" y="455" class="file">lib/coupons.js</text>
+  <text x="760" y="455" class="file">lib/tax.js</text>
+  <text x="52" y="490" class="file">lib/ledger.js</text>
+  <text x="229" y="490" class="file">lib/dates.js</text>
+  <text x="406" y="490" class="file">lib/invoice.js</text>
+  <text x="583" y="490" class="file">lib/reports.js</text>
+  <text x="760" y="490" class="file">lib/store.js</text>
+  <path class="arrow" d="M947 483H989"/>
+  <rect class="card" x="991" y="387" width="297" height="142" rx="14"/>
+  <text x="1011" y="418" class="label">JSON DATA FILE</text>
+  <text x="1011" y="455" class="file">data/db.json</text>
+  <text x="1011" y="482" class="body">Products, orders, customers,</text>
+  <text x="1011" y="505" class="body">settlements and audit log</text>
+
+  <rect class="card" x="32" y="558" width="1256" height="156" rx="14"/>
+  <text x="52" y="593" class="heading">Order placement</text>
+  <text x="52" y="626" class="file">POS → POST /api/orders → routes/orders.js</text>
+  <text x="52" y="660" class="step">Read store → Resolve product lines and check stock → Validate coupon → Compute checkout with HSN tax → Charge Khata when selected</text>
+  <text x="52" y="686" class="step">Reserve stock → Add order → Append audit event and write JSON → 201 response</text>
+
+  <rect class="card" x="32" y="733" width="1256" height="97" rx="14"/>
+  <text x="52" y="765" class="heading">Invoice and GST audit</text>
+  <text x="52" y="797" class="step">GET /orders/:id/invoice → lib/invoice.js   ·   GET /api/reports/gst-reconciliation → lib/reports.js → lib/invoice.js</text>
+</svg>
