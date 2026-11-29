@@ -1,21 +1,39 @@
 # Codex work log
 
-## Prompts and decisions
+The [invoice-only PR](https://github.com/Pradhyut21/shopledger-legacy-workshop/pull/2) is the primary workshop entry. The [hardening branch](https://github.com/Pradhyut21/shopledger-legacy-workshop/tree/codex/shopledger-hardening) records later review fixes.
 
-| Stage | Prompt or direction | Result |
-| --- | --- | --- |
-| Read the starter | Explain the app and trace checkout, printed invoices, and GST audit as a read-only pass. Map every router and module. | Identified that the invoice renderer and audit used a separate pricing calculation and prepared the workshop architecture image. |
-| Pin ticket 1 | Add a failing order #1002 test against the original calculator. Reuse checkout pricing for GST and coupon caps. Test with a disposable seed. | Verified the printable invoice and report routes move from 7/8 mismatches to 0/8, with the stored seed untouched. |
-| Review independently | Ask separate AI reviewers to examine judging, correctness and demo experience. Make the result independently reproducible. | Added per-order evidence, an unchanged control, a GST-only regression test, and a reproducible workshop replay in the build kit. |
-| Address the follow-up review | Make `npm test` runnable, prove the reported regressions before fixing them, and check production entry points. | Ran the five new domain tests against the narrow invoice branch and observed all five fail. Applied the changes and checked the same cases along with HTTP writes and frontend rendering. |
+## Workshop ticket #1
+
+The first request asked for “Only the winners you choose” and “first reaserch and start building”. Codex reviewed Devpost winners and the actual workshop starter, then chose the invoice ticket from the three provided. The initial test run confirmed that checkout and printed invoices used different GST and discount calculations. These lines are excerpted from the captured `node --test` output before the fix.
+
+```text
+not ok 2 - invoice matches the checkout tax, discount and total for order 1002
+not ok 4 - invoice preserves the SAVE10 cap before calculating tax
+not ok 5 - invoice uses the checkout HSN slabs and respects a stored zero rate
+# tests 5
+# pass 2
+# fail 3
+```
+
+For #1002, the failure showed an actual total of ₹1,083.24 against an expected ₹963.90, with GST of ₹183.60 against ₹45.90. Codex changed the invoice renderer to call checkout pricing. The instruction to “ask help from many ai” prompted separate judge, demo and correctness reviews. A correctness review suggested a case where the total matches but GST differs. Codex added a one-paise regression to check that the audit still flags that case.
+
+The packaged replay runs the final six assertions on both versions. The original version failed four and the patched version passed all six. The same replay captured the actual reconciliation endpoints and checked that `data/db.json` was byte-for-byte identical in both checkouts.
+
+```text
+Baseline tests: 2 passed, 4 failed as expected.
+Reconciliation endpoint: 7/8 mismatches; invoice #1002: ₹1083.24
+Reconciliation endpoint: 0/8 mismatches; invoice #1002: ₹963.90
+```
+
+The [narrow PR diff](https://github.com/Pradhyut21/shopledger-legacy-workshop/pull/2/files) shows the checkout pricing call, six tests and architecture diagram. In its checkout, run `node --test`. The separate build kit contains `workshop/replay_workshop.py` and the captured audit exports.
 
 ## Replay the follow-up test history
 
-In the included Git checkout, `git log --oneline` shows the workshop fix, the baseline regression commit, the code fixes, and the submission documentation.
+The follow-up review proposed `"test": "node --test test/*.test.js"` and identified the remaining stock, settlement and date bugs. Codex changed the npm entry point, added assertions before changing the behavior, and recorded both states.
 
-| Commit or state | Observed result |
+| Commit or state | Captured `npm test` result |
 | --- | --- |
-| `65c97a2` adds the first five follow-up tests against the original behavior | `npm test` ran 11 tests. Six passed and five failed. |
-| Reviewer follow-up tip | `npm ci` and `npm test` run 17 tests. All pass. The HTTP tests use a disposable JSON file and verify checkout, stock restoration, settlement, date validation, admin export and cross-process write contention. |
+| [`65c97a2`](https://github.com/Pradhyut21/shopledger-legacy-workshop/commit/65c97a2) | (11 tests) 6 passed, 5 failed. Failures cover exact-stock sale, physical restocking, Khata payment, date sorting and pending revenue. |
+| [`a61f849`](https://github.com/Pradhyut21/shopledger-legacy-workshop/commit/a61f849) | (17 tests) 17 passed, 0 failed. Adds HTTP and frontend checks, including cross-process write contention. |
 
-The browser rendering test uses harmless marked-up text and checks that the rendered output encodes it. No contest scoring weights or submission counts were used in this work log. The organizer's public page describes the top-three prize contest and the workshop's five checkpoints. [GeeksforGeeks event](https://www.geeksforgeeks.org/build-with-codex/)
+Use `git log --oneline` in the hardened ZIP to find these commits. To replay the failing stage, check out `65c97a2` in a disposable clone and run `npm test`. Switch back to `codex/shopledger-hardening`, then run `npm ci` and `npm test` for the passing stage.
