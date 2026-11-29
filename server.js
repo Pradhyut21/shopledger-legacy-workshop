@@ -29,6 +29,11 @@ app.get('/orders/:id/invoice', function (req, res) {
   res.send(invoice.render(o));
 });
 
+app.use(function (error, req, res, next) {
+  if (error.code !== 'SHOPLEDGER_DB_BUSY') return next(error);
+  res.set('Retry-After', '1').status(503).json({ error: error.message });
+});
+
 // app.get('/api/orders/:id/pdf', function (req, res) { ... });  // never finished
 
 if (require.main === module) {

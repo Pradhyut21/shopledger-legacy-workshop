@@ -13,28 +13,21 @@ router.get('/customers', function (req, res) {
 });
 
 router.post('/customers/:id/settle', function (req, res) {
-  var db = store.read();
   var body = req.body || {};
-
-  // Pass amount directly from request payload
-  var result = ledger.recordSettlement(
-    db,
-    req.params.id,
-    body.amount,
-    body.mode || 'upi',
-    body.note || ''
-  );
+  var mode = (typeof body.mode === 'string' && body.mode.trim()) || 'upi';
+  var note = typeof body.note === 'string' ? body.note : '';
+  var result = store.update(function (db) {
+    var payment = ledger.recordSettlement(db, req.params.id, body.amount, mode, note);
+    if (payment.ok) {
+      store.appendAudit(db, 'KHATA_SETTLEMENT',
+        payment.customer.name + ' settled ₹' + payment.settlement.amount + ' via ' + mode.toUpperCase());
+    }
+    return payment;
+  });
 
   if (!result.ok) {
     return res.status(400).json({ error: result.error });
   }
-
-  store.appendAudit(
-    db,
-    'KHATA_SETTLEMENT',
-    result.customer.name + ' settled ₹' + body.amount + ' via ' + (body.mode || 'upi').toUpperCase()
-  );
-  store.write(db);
 
   res.status(201).json(result);
 });

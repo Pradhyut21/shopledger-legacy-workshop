@@ -1,4 +1,5 @@
 var express = require('express');
+var crypto = require('node:crypto');
 var config = require('../config');
 var store = require('../lib/store');
 var reports = require('../lib/reports');
@@ -59,7 +60,12 @@ router.post('/pricing/preview', function (req, res) {
 });
 
 router.get('/admin/export', function (req, res) {
-  if (req.query.key != config.adminKey) return res.sendStatus(403);
+  res.set('Cache-Control', 'no-store');
+  if (!config.adminKey) return res.sendStatus(404);
+  var authorization = req.get('authorization') || '';
+  var supplied = crypto.createHash('sha256').update(authorization).digest();
+  var expected = crypto.createHash('sha256').update('Bearer ' + config.adminKey).digest();
+  if (!crypto.timingSafeEqual(supplied, expected)) return res.sendStatus(403);
   res.json(store.read());
 });
 
