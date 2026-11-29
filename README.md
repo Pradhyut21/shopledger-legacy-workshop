@@ -1,6 +1,8 @@
 # ShopLedger
 
-**Primary workshop entry · [PR #2 · Invoice GST reconciliation](https://github.com/Pradhyut21/shopledger-legacy-workshop/pull/2)**
+**Workshop form · [Invoice-only branch `fix/shop-workshop`](https://github.com/Pradhyut21/shopledger-legacy-workshop/tree/fix/shop-workshop)**
+
+**Workshop patch · [PR #2](https://github.com/Pradhyut21/shopledger-legacy-workshop/pull/2), merged into `workshop-base`**
 
 **Optional follow-up · [`codex/shopledger-hardening`](https://github.com/Pradhyut21/shopledger-legacy-workshop/tree/codex/shopledger-hardening)**
 

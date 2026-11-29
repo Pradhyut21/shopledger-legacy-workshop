@@ -1,6 +1,6 @@
 # Codex work log
 
-The [invoice-only PR](https://github.com/Pradhyut21/shopledger-legacy-workshop/pull/2) is the primary workshop entry. The [hardening branch](https://github.com/Pradhyut21/shopledger-legacy-workshop/tree/codex/shopledger-hardening) records later review fixes.
+The [invoice-only branch](https://github.com/Pradhyut21/shopledger-legacy-workshop/tree/fix/shop-workshop) is the primary workshop entry. [PR #2](https://github.com/Pradhyut21/shopledger-legacy-workshop/pull/2) records the patch that was merged into `workshop-base`. The [hardening branch](https://github.com/Pradhyut21/shopledger-legacy-workshop/tree/codex/shopledger-hardening) records later changes.
 
 ## Workshop ticket #1
 
@@ -15,7 +15,7 @@ not ok 5 - invoice uses the checkout HSN slabs and respects a stored zero rate
 # fail 3
 ```
 
-For #1002, the failure showed an actual total of ₹1,083.24 against an expected ₹963.90, with GST of ₹183.60 against ₹45.90. Codex changed the invoice renderer to call checkout pricing. The instruction to “ask help from many ai” prompted separate judge, demo and correctness reviews. A correctness review suggested a case where the total matches but GST differs. Codex added a one-paise regression to check that the audit still flags that case.
+For #1002, the failure showed an actual total of ₹1,083.24 against an expected ₹963.90, with GST of ₹183.60 against ₹45.90. Codex changed the invoice renderer to call checkout pricing. The instruction to “ask help from many ai” prompted separate AI passes on judging, demo flow and correctness. The correctness pass suggested a case where the total matches but GST differs. Codex added a one-paise regression to check that the audit still flags that case.
 
 The packaged replay runs the final six assertions on both versions. The original version failed four and the patched version passed all six. The same replay captured the actual reconciliation endpoints and checked that `data/db.json` was byte-for-byte identical in both checkouts.
 
