@@ -30,7 +30,7 @@ On a shared local JSON file, every write holds an exclusive lock through read, v
 
 ## Workshop and Codex evidence
 
-- [Workshop invoice PR](https://github.com/Pradhyut21/shopledger-legacy-workshop/pull/1) contains the narrow ticket fix, the initial tests, and the architecture checkpoint.
+- [Workshop invoice PR](https://github.com/Pradhyut21/shopledger-legacy-workshop/pull/2) contains the narrow ticket fix, the initial tests, and the architecture checkpoint.
 - [Codex work log and prompts](docs/CODEX-WORKLOG.md) describes the source review, test-first run, fixes and verification.
 - [Changelog](CHANGELOG.md) lists the changes. Run `git log --oneline` to see the regression-test and fix commits. The downloadable submission ZIP has a Git checkout with this history.
 - [Architecture diagram](docs/shopledger-architecture.svg) maps the browser, Express routes, domain modules and JSON store.
